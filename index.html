@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Calculadora de Energía - Apartamento con Medidor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(145deg, #e0eafc 0%, #cfdef3 100%);
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Tarjeta principal */
+        .card {
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.2);
+            padding: 1.8rem;
+            transition: all 0.2s;
+        }
+
+        /* Encabezados */
+        h1 {
+            font-size: 1.8rem;
+            color: #1e2a3e;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 0.25rem;
+        }
+
+        .sub {
+            text-align: center;
+            color: #4a627a;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 0.75rem;
+        }
+
+        /* Secciones */
+        .section {
+            background: #f8fafc;
+            border-radius: 1.2rem;
+            padding: 1.2rem 1.2rem 1.5rem;
+            margin-bottom: 1.8rem;
+            border: 1px solid #e2edf2;
+            transition: box-shadow 0.2s;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #0f3b5c;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-left: 4px solid #2c7da0;
+            padding-left: 0.8rem;
+        }
+
+        /* Grupos de inputs */
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        .input-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .input-row .input-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #1e3a5f;
+            margin-bottom: 0.25rem;
+        }
+
+        label i {
+            font-style: normal;
+            font-weight: normal;
+            color: #5a6e85;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 1rem;
+            font-size: 1rem;
+            background: white;
+            transition: 0.2s;
+            font-family: monospace;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #2c7da0;
+            box-shadow: 0 0 0 3px rgba(44, 125, 160, 0.2);
+        }
+
+        .hint {
+            font-size: 0.7rem;
+            color: #5b7a9a;
+            margin-top: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.2rem;
+        }
+
+        /* Caja de consumo en vivo */
+        .live-consumo {
+            background: #e6f7ff;
+            border-radius: 1rem;
+            padding: 0.8rem;
+            text-align: center;
+            margin: 1rem 0 0.5rem;
+            border: 1px solid #b9e2f5;
+        }
+
+        .kwh-number {
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: #0a5c7e;
+            line-height: 1;
+        }
+
+        /* Botones */
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            padding: 0.9rem;
+            border: none;
+            border-radius: 1.5rem;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+            background: #2c7da0;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        button:hover {
+            background: #1f5e7a;
+            transform: translateY(-2px);
+        }
+
+        button.clear-btn {
+            background: #5c6f87;
+        }
+
+        button.clear-btn:hover {
+            background: #3e5268;
+        }
+
+        /* Mensajes de validación */
+        .message-area {
+            margin: 1rem 0;
+        }
+
+        .alert {
+            padding: 0.8rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-left: 5px solid;
+        }
+
+        .alert-error {
+            background: #ffe6e5;
+            color: #b91c1c;
+            border-left-color: #b91c1c;
+        }
+
+        .alert-warning {
+            background: #fff0db;
+            color: #b45309;
+            border-left-color: #e67e22;
+        }
+
+        .alert-success {
+            background: #e0f2e9;
+            color: #1f6e43;
+            border-left-color: #2b9348;
+        }
+
+        /* Resultados */
+        .result-card {
+            background: #ffffff;
+            border-radius: 1.5rem;
+            margin-top: 1.5rem;
+            padding: 1rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid #d9e6f2;
+        }
+
+        .result-header {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: #1f4e6e;
+            border-left: 4px solid #2c7da0;
+            padding-left: 0.8rem;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.6rem 0;
+            border-bottom: 1px dashed #e2edf2;
+        }
+
+        .total-row {
+            background: #ecfdf5;
+            margin-top: 0.7rem;
+            padding: 0.9rem;
+            border-radius: 1rem;
+            border-bottom: none;
+            font-weight: 800;
+        }
+
+        .total-row .result-label {
+            font-size: 1.1rem;
+        }
+
+        .total-row .result-value {
+            font-size: 1.6rem;
+            color: #0f6e3f;
+        }
+
+        .percentage-bar {
+            margin: 1rem 0;
+            background: #e2e8f0;
+            border-radius: 1rem;
+            height: 0.7rem;
+            overflow: hidden;
+        }
+
+        .percentage-fill {
+            background: #2c7da0;
+            width: 0%;
+            height: 100%;
+            border-radius: 1rem;
+            transition: width 0.3s ease;
+        }
+
+        .restante-box {
+            background: #eef2ff;
+            border-radius: 1rem;
+            padding: 0.7rem;
+            text-align: center;
+            font-weight: 500;
+            margin-top: 0.8rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #2c5a7a;
+            margin-top: 1.5rem;
+        }
+
+        @media (max-width: 550px) {
+            body {
+                padding: 0.8rem;
+            }
+            .card {
+                padding: 1rem;
+            }
+            .section {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <h1>
+            ⚡ Apartamento justo
+        </h1>
+        <div class="sub">Calcula el pago real según medidor individual (testigo)</div>
+
+        <!-- SECCIÓN RECIBO TOTAL -->
+        <div class="section">
+            <div class="section-title">
+                📄 Recibo general del inmueble
+            </div>
+            <div class="input-group">
+                <label>💰 Valor total del recibo (COP)</label>
+                <input type="number" id="reciboTotal" placeholder="Ej: 450000" step="any" value="">
+                <div class="hint">🔹 Monto exacto que cobra la empresa eléctrica</div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN LECTURAS DEL MEDIDOR -->
+        <div class="section">
+            <div class="section-title">
+                🔌 Lecturas del medidor (kWh)
+            </div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label>📉 Lectura anterior</label>
+                    <input type="number" id="lecturaAnterior" placeholder="Ej: 1250" step="1" value="">
+                </div>
+                <div class="input-group">
+                    <label>📈 Lectura actual</label>
+                    <input type="number" id="lecturaActual" placeholder="Ej: 1340" step="1" value="">
+                </div>
+            </div>
+            <div id="consumoPreview" class="live-consumo hidden">
+                <span>📊 Consumo del apartamento:</span>
+                <div class="kwh-number"><span id="previewKwh">0</span> kWh</div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN TARIFAS Y CARGOS -->
+        <div class="section">
+            <div class="section-title">
+                💵 Tarifas y cargos adicionales
+            </div>
+            <div class="input-group">
+                <label>⚡ Valor por kWh (COP)</label>
+                <input type="number" id="valorKwh" placeholder="Ej: 542.30" step="any" value="">
+                <div class="hint">Tarifa unitaria (aparece en el recibo)</div>
+            </div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label>💡 Alumbrado público (COP)</label>
+                    <input type="number" id="alumbrado" placeholder="Ej: 12500" step="any" value="0">
+                </div>
+                <div class="input-group">
+                    <label>🔧 Cargo fijo (COP)</label>
+                    <input type="number" id="cargoFijo" placeholder="Opcional" step="any" value="0">
+                </div>
+            </div>
+        </div>
+
+        <!-- ÁREA DE MENSAJES Y VALIDACIONES -->
+        <div id="messageArea" class="message-area"></div>
+
+        <!-- BOTONES -->
+        <div class="btn-group">
+            <button id="calcularBtn">✅ Calcular pago</button>
+            <button id="limpiarBtn" class="clear-btn">🗑️ Limpiar todo</button>
+        </div>
+
+        <!-- RESULTADOS (oculto al inicio) -->
+        <div id="resultPanel" class="result-card hidden">
+            <div class="result-header">📋 Desglose detallado</div>
+            <div class="result-row">
+                <span class="result-label">🏢 Recibo total inmueble:</span>
+                <span class="result-value">$<span id="resReciboTotal">0</span></span>
+            </div>
+            <div class="result-row">
+                <span class="result-label">📊 Consumo apartamento:</span>
+                <span class="result-value"><span id="resConsumo">0</span> kWh</span>
+            </div>
+            <div class="result-row">
+                <span class="result-label">💲 Valor kWh:</span>
+                <span class="result-value">$<span id="resValorKwh">0</span></span>
+            </div>
+            <div class="result-row">
+                <span class="result-label">⚡ Subtotal energía:</span>
+                <span class="result-value">$<span id="resSubtotal">0</span></span>
+            </div>
+            <div class="result-row">
+                <span class="result-label">🔧 Cargo fijo:</span>
+                <span class="result-value">$<span id="resCargoFijo">0</span></span>
+            </div>
+            <div class="result-row">
+                <span class="result-label">💡 Alumbrado público:</span>
+                <span class="result-value">$<span id="resAlumbrado">0</span></span>
+            </div>
+            <div class="result-row total-row">
+                <span class="result-label">💵 TOTAL A PAGAR (apartamento):</span>
+                <span class="result-value">$<span id="resTotal">0</span> COP</span>
+            </div>
+            <div class="percentage-bar">
+                <div id="porcentajeFill" class="percentage-fill" style="width:0%"></div>
+            </div>
+            <div class="result-row">
+                <span class="result-label">📊 Porcentaje del recibo total:</span>
+                <span class="result-value"><span id="resPorcentaje">0</span>%</span>
+            </div>
+            <div class="restante-box">
+                🧾 Queda para el resto del inmueble: <strong>$<span id="resRestante">0</span> COP</strong>
+            </div>
+            <div class="hint" style="text-align:center; margin-top:0.8rem;">
+                * Cálculo basado en consumo real + cargos directos
+            </div>
+        </div>
+        <footer>✔️ Asegúrate de que la lectura actual sea mayor que la anterior | Datos positivos</footer>
+    </div>
+</div>
+
+<script>
+    // Elementos DOM
+    const reciboTotalInput = document.getElementById('reciboTotal');
+    const lecturaAnteriorInput = document.getElementById('lecturaAnterior');
+    const lecturaActualInput = document.getElementById('lecturaActual');
+    const valorKwhInput = document.getElementById('valorKwh');
+    const alumbradoInput = document.getElementById('alumbrado');
+    const cargoFijoInput = document.getElementById('cargoFijo');
+    const messageArea = document.getElementById('messageArea');
+    const resultPanel = document.getElementById('resultPanel');
+    const consumoPreviewDiv = document.getElementById('consumoPreview');
+    const previewKwhSpan = document.getElementById('previewKwh');
+
+    // Referencias a campos resultado
+    const resReciboTotal = document.getElementById('resReciboTotal');
+    const resConsumo = document.getElementById('resConsumo');
+    const resValorKwh = document.getElementById('resValorKwh');
+    const resSubtotal = document.getElementById('resSubtotal');
+    const resCargoFijo = document.getElementById('resCargoFijo');
+    const resAlumbrado = document.getElementById('resAlumbrado');
+    const resTotal = document.getElementById('resTotal');
+    const resPorcentaje = document.getElementById('resPorcentaje');
+    const resRestante = document.getElementById('resRestante');
+    const porcentajeFill = document.getElementById('porcentajeFill');
+
+    // Formatear números a COP
+    function formatCOP(num) {
+        if (isNaN(num)) return '0';
+        return Math.round(num).toLocaleString('es-CO');
+    }
+
+    // Validar número positivo o cero (permitir 0 pero con warnings)
+    function esNumeroValido(valor, campo) {
+        if (isNaN(valor)) return false;
+        if (valor < 0) return false;
+        return true;
+    }
+
+    // Actualizar previsualización de consumo en tiempo real
+    function actualizarPreviewConsumo() {
+        const ant = parseFloat(lecturaAnteriorInput.value);
+        const act = parseFloat(lecturaActualInput.value);
+        if (!isNaN(ant) && !isNaN(act) && ant >= 0 && act >= 0 && act > ant) {
+            const consumo = act - ant;
+            previewKwhSpan.innerText = consumo;
+            consumoPreviewDiv.classList.remove('hidden');
+        } else if (!isNaN(ant) && !isNaN(act) && act <= ant && ant >= 0 && act >= 0) {
+            // mostrar que hay inconsistencia
+            previewKwhSpan.innerText = '0';
+            consumoPreviewDiv.classList.remove('hidden');
+            // pero no eliminamos preview, solo informamos consumo inválido
+        } else {
+            consumoPreviewDiv.classList.add('hidden');
+        }
+    }
+
+    // Limpiar todos los campos y resetear UI
+    function limpiarTodo() {
+        reciboTotalInput.value = '';
+        lecturaAnteriorInput.value = '';
+        lecturaActualInput.value = '';
+        valorKwhInput.value = '';
+        alumbradoInput.value = '0';
+        cargoFijoInput.value = '0';
+        messageArea.innerHTML = '';
+        resultPanel.classList.add('hidden');
+        consumoPreviewDiv.classList.add('hidden');
+        // reset localStorage opcional (solo el recibo si se guarda)
+        localStorage.removeItem('reciboTotal');
+    }
+
+    // Función principal de cálculo y validaciones
+    function calcular() {
+        // 1. Obtener y validar datos básicos
+        const reciboTotal = parseFloat(reciboTotalInput.value);
+        const lecturaAnterior = parseFloat(lecturaAnteriorInput.value);
+        const lecturaActual = parseFloat(lecturaActualInput.value);
+        const valorKwh = parseFloat(valorKwhInput.value);
+        let alumbrado = parseFloat(alumbradoInput.value);
+        let cargoFijo = parseFloat(cargoFijoInput.value);
+
+        // Normalizar nulos/undefined a 0
+        const limp = (v) => isNaN(v) ? 0 : v;
+        const reciboVal = limp(reciboTotal);
+        const antVal = limp(lecturaAnterior);
+        const actVal = limp(lecturaActual);
+        const kwhVal = limp(valorKwh);
+        let alumbradoVal = limp(alumbrado);
+        let cargoFijoVal = limp(cargoFijo);
+
+        // Limpiar mensajes anteriores
+        messageArea.innerHTML = '';
+        resultPanel.classList.add('hidden');
+
+        // --- VALIDACIONES ESTRICTAS ---
+        let errores = [];
+        let advertencias = [];
+
+        // Recibo total debe ser mayor a 0
+        if (reciboVal <= 0) {
+            errores.push('❌ El valor total del recibo debe ser mayor a 0 COP.');
+        }
+
+        // Lecturas: deben ser números no negativos y lectura actual > anterior si ambas están presentes
+        if (antVal < 0) errores.push('📉 La lectura anterior no puede ser negativa.');
+        if (actVal < 0) errores.push('📈 La lectura actual no puede ser negativa.');
+        
+        if (antVal > 0 || actVal > 0) {  // si al menos una lectura tiene valor
+            if (actVal <= antVal && actVal >= 0 && antVal >= 0) {
+                errores.push('⚠️ La lectura actual debe ser MAYOR que la lectura anterior para tener consumo positivo.');
+            }
+        }
+
+        // Consumo válido (si lecturas correctas)
+        let consumo = 0;
+        let consumoValido = false;
+        if (actVal > antVal && antVal >= 0 && actVal >= 0) {
+            consumo = actVal - antVal;
+            consumoValido = true;
+        } else if (antVal === 0 && actVal === 0) {
+            // consumo cero, es válido pero puede ser advertencia
+            consumo = 0;
+            consumoValido = true;
+            advertencias.push('ℹ️ El consumo es 0 kWh. Solo se pagarán cargos fijos y alumbrado.');
+        } else if (actVal > 0 && antVal > 0 && actVal === antVal) {
+            consumo = 0;
+            consumoValido = true;
+            advertencias.push('⚠️ Las lecturas son iguales → consumo cero. Verifica que el medidor funcione.');
+        } else if (actVal < antVal && actVal > 0 && antVal > 0) {
+            // ya registrado como error más arriba, pero lo dejamos claro
+            if (!errores.includes('⚠️ La lectura actual debe ser MAYOR que la lectura anterior para tener consumo positivo.')) {
+                errores.push('❌ La lectura actual no puede ser menor que la anterior (reinicio de medidor?). Revise los números.');
+            }
+        }
+
+        // Valor kWh debe ser positivo
+        if (kwhVal <= 0) {
+            errores.push('⚡ El valor por kWh debe ser mayor a 0 (consulta tu recibo).');
+        }
+
+        // Alumbrado y cargo fijo no negativos (ya lo normalizamos)
+        if (alumbradoVal < 0) {
+            alumbradoVal = 0;
+            advertencias.push('El alumbrado público no puede ser negativo, se usará 0.');
+        }
+        if (cargoFijoVal < 0) {
+            cargoFijoVal = 0;
+            advertencias.push('El cargo fijo no puede ser negativo, se usará 0.');
+        }
+
+        // Si hay errores, mostrar y detener
+        if (errores.length > 0) {
+            messageArea.innerHTML = `<div class="alert alert-error">${errores.join('<br>')}</div>`;
+            if (advertencias.length > 0) {
+                messageArea.innerHTML += `<div class="alert alert-warning">${advertencias.join('<br>')}</div>`;
+            }
+            resultPanel.classList.add('hidden');
+            return;
+        }
+
+        // Cálculos
+        const subtotalEnergia = consumo * kwhVal;
+        const totalApartamento = subtotalEnergia + cargoFijoVal + alumbradoVal;
+
+        // VALIDACIÓN adicional: El total del apartamento no debe superar recibo total
+        if (totalApartamento > reciboVal) {
+            messageArea.innerHTML = `
+                <div class="alert alert-error">
+                    ❌ El valor calculado ($${formatCOP(totalApartamento)}) supera el recibo total ($${formatCOP(reciboVal)}). 
+                    Revisa consumo o tarifas. No puede pagar más que el total.
+                </div>
+            `;
+            if (advertencias.length) messageArea.innerHTML += `<div class="alert alert-warning">${advertencias.join('<br>')}</div>`;
+            resultPanel.classList.add('hidden');
+            return;
+        }
+
+        // Si hay advertencias, mostrarlas siempre
+        if (advertencias.length > 0) {
+            messageArea.innerHTML = `<div class="alert alert-warning">${advertencias.join('<br>')}</div>`;
+        } else {
+            messageArea.innerHTML = `<div class="alert alert-success">✅ Datos correctos. Cálculo realizado con éxito.</div>`;
+        }
+
+        // Calcular porcentaje y restante
+        const porcentaje = (totalApartamento / reciboVal) * 100;
+        const restante = reciboVal - totalApartamento;
+
+        // Actualizar UI de resultados
+        resReciboTotal.innerText = formatCOP(reciboVal);
+        resConsumo.innerText = consumo;
+        resValorKwh.innerText = formatCOP(kwhVal);
+        resSubtotal.innerText = formatCOP(subtotalEnergia);
+        resCargoFijo.innerText = formatCOP(cargoFijoVal);
+        resAlumbrado.innerText = formatCOP(alumbradoVal);
+        resTotal.innerText = formatCOP(totalApartamento);
+        resPorcentaje.innerText = porcentaje.toFixed(2);
+        resRestante.innerText = formatCOP(restante);
+        
+        // Barra de porcentaje
+        let porcentajeMostrar = Math.min(porcentaje, 100);
+        porcentajeFill.style.width = `${porcentajeMostrar}%`;
+        if (porcentaje > 100) porcentajeFill.style.width = '100%'; // safety
+        
+        resultPanel.classList.remove('hidden');
+
+        // Guardar en localStorage el valor del recibo para persistencia (opcional)
+        if (reciboVal > 0) {
+            localStorage.setItem('reciboTotal', reciboVal);
+        }
+        
+        // scroll suave al panel de resultados si es visible
+        setTimeout(() => {
+            if (resultPanel && !resultPanel.classList.contains('hidden')) {
+                resultPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }, 100);
+    }
+
+    // Eventos en tiempo real para previsualizar consumo
+    function bindEvents() {
+        lecturaAnteriorInput.addEventListener('input', actualizarPreviewConsumo);
+        lecturaActualInput.addEventListener('input', actualizarPreviewConsumo);
+        document.getElementById('calcularBtn').addEventListener('click', calcular);
+        document.getElementById('limpiarBtn').addEventListener('click', () => {
+            limpiarTodo();
+            actualizarPreviewConsumo(); // resetea preview
+        });
+        // También al cargar, si hay almacenado recibo
+        const savedRecibo = localStorage.getItem('reciboTotal');
+        if (savedRecibo && !isNaN(parseFloat(savedRecibo))) {
+            reciboTotalInput.value = savedRecibo;
+        }
+        // Cargar valores por defecto amigables (ejemplos claros)
+        if (!reciboTotalInput.value) reciboTotalInput.placeholder = "Ej: 350000";
+        if (!valorKwhInput.value) valorKwhInput.placeholder = "Ej: 500.25";
+        if (!alumbradoInput.value) alumbradoInput.value = "0";
+        if (!cargoFijoInput.value) cargoFijoInput.value = "0";
+    }
+
+    window.onload = () => {
+        bindEvents();
+        actualizarPreviewConsumo();
+    };
+</script>
+</body>
+</html>
